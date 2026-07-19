@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Where Did My Foreign Assistance Tax Dollars Actually Go?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBFAF6;
+    --paper-dark:#EFEBDD;
+    --ink:#211F1B;
+    --ink-light:#6B6759;
+    --ink-faint:#9A9484;
+    --stamp:#9C3B2C;
+    --seal:#2E4257;
+    --credit:#3C6B4A;
+    --line:#CFC9B8;
+    --desk:#E5E1D3;
+    --desk-2:#D8D3C1;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--desk);
+    font-family:'JetBrains Mono', ui-monospace, monospace;
+    color:var(--ink);
+    min-height:100vh;
+    padding:48px 16px 96px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  *:focus-visible{
+    outline:2px solid #B5651D;
+    outline-offset:2px;
+  }
+  .intro{
+    max-width:520px;
+    color:var(--ink);
+    text-align:center;
+    margin-bottom:28px;
+  }
+  .intro h1{
+    font-size:16px;
+    letter-spacing:0.06em;
+    color:var(--ink);
+    margin:0 0 10px;
+    font-weight:800;
+  }
+  .intro p{
+    font-size:12.5px;
+    line-height:1.6;
+    color:var(--ink-light);
+    margin:0;
+  }
+
+  .receipt-wrap{
+    width:100%;
+    max-width:460px;
+    position:relative;
+  }
+  .torn{
+    height:11px;
+    width:100%;
+    background:
+      linear-gradient(135deg, var(--desk-2) 50%, transparent 50%) 0 0/14px 14px repeat-x,
+      linear-gradient(-135deg, var(--desk-2) 50%, transparent 50%) 0 0/14px 14px repeat-x;
+    position:relative;
+    z-index:2;
+  }
+  .torn.top{ margin-bottom:-1px; transform:scaleY(-1);}
+  .torn.bottom{ margin-top:-1px; }
+
+  .receipt{
+    background:var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.018) 0px, rgba(0,0,0,0.018) 1px, transparent 1px, transparent 3px);
+    padding:28px 26px 34px;
+    box-shadow:0 20px 40px -18px rgba(33,31,27,0.25), 0 0 0 1px rgba(0,0,0,0.05);
+    position:relative;
+  }
+
+  .seal{
+    position:absolute;
+    top:18px;
+    right:22px;
+    width:74px;
+    height:74px;
+    transform:rotate(9deg);
+    opacity:0.82;
+  }
+  .seal svg{width:100%;height:100%;}
+  .seal text{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    fill:var(--stamp);
+  }
+  .seal circle{ fill:none; stroke:var(--stamp); }
+
+  .rhead{
+    text-align:center;
+    margin-bottom:18px;
+    padding-right:60px;
+  }
+  .rhead .kicker{
+    font-size:10px;
+    letter-spacing:0.22em;
+    color:var(--ink-light);
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .rhead h2{
+    font-size:19px;
+    margin:0 0 4px;
+    letter-spacing:0.03em;
+    font-weight:800;
+  }
+  .rhead .sub{
+    font-size:11px;
+    color:var(--ink-light);
+    letter-spacing:0.04em;
+  }
+
+  .dashed{
+    border:none;
+    border-top:1.5px dashed var(--line);
+    margin:16px 0;
+  }
+
+  .form-block label{
+    display:block;
+    font-size:10.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-light);
+    margin-bottom:8px;
+  }
+  .input-row{
+    display:flex;
+    gap:8px;
+  }
+  .input-row .prefix{
+    display:flex;
+    align-items:center;
+    padding:0 10px;
+    background:var(--paper-dark);
+    font-weight:700;
+    border:1.5px solid var(--ink);
+  }
+  .input-row input{
+    flex:1;
+    min-width:0;
+    font-family:inherit;
+    font-size:17px;
+    font-weight:700;
+    padding:10px 10px;
+    border:1.5px solid var(--ink);
+    background:#F6F3E9;
+    color:var(--ink);
+  }
+  .hint{
+    font-size:10px;
+    color:var(--ink-faint);
+    margin-top:6px;
+    line-height:1.5;
+  }
+  .go-btn{
+    margin-top:14px;
+    width:100%;
+    padding:11px;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    font-family:inherit;
+    font-weight:700;
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    cursor:pointer;
+  }
+  .go-btn:hover{ background:#3a362f; }
+
+  .results{ display:none; }
+  .results.show{ display:block; }
+
+  .line-item{
+    display:flex;
+    align-items:baseline;
+    gap:4px;
+    font-size:12.5px;
+    padding:5px 0;
+  }
+  .line-item .name{
+    white-space:nowrap;
+    overflow:hidden;
+  }
+  .line-item .leader{
+    flex:1;
+    overflow:hidden;
+    position:relative;
+    top:-2px;
+    letter-spacing:2px;
+    color:var(--ink-faint);
+  }
+  .line-item .amt{
+    white-space:nowrap;
+    font-weight:600;
+  }
+  .line-item .pct{
+    font-size:9.5px;
+    color:var(--ink-faint);
+    display:block;
+    margin-top:-2px;
+    margin-bottom:2px;
+  }
+  .line-item.credit .amt{ color:var(--credit); }
+  .line-item.foreign{
+    background:rgba(156,59,44,0.08);
+    margin:2px -10px;
+    padding:6px 10px;
+    border-left:3px solid var(--stamp);
+  }
+  .line-item.foreign .name{ font-weight:700; }
+
+  .total-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:15px;
+    font-weight:800;
+    padding-top:12px;
+    border-top:2px solid var(--ink);
+    margin-top:8px;
+  }
+
+  .footnote{
+    font-size:10px;
+    color:var(--ink-light);
+    line-height:1.6;
+    margin-top:10px;
+  }
+
+  .barcode{
+    height:34px;
+    margin:18px 0 14px;
+    background:repeating-linear-gradient(90deg, var(--ink) 0px, var(--ink) 2px, transparent 2px, transparent 5px, var(--ink) 5px, var(--ink) 6px, transparent 6px, transparent 10px);
+    opacity:0.85;
+  }
+
+  .stamp-box{
+    border:2px solid var(--stamp);
+    color:var(--stamp);
+    padding:12px 12px;
+    margin:16px 0;
+    transform:rotate(-1deg);
+    text-align:center;
+  }
+  .stamp-box .big{
+    font-size:26px;
+    font-weight:800;
+    letter-spacing:0.02em;
+  }
+  .stamp-box .cap{
+    font-size:9.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    margin-top:4px;
+  }
+
+  .section-label{
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    margin:18px 0 8px;
+    color:var(--seal);
+  }
+
+  .country-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:11.5px;
+    padding:4px 0;
+  }
+  .bar-track{
+    flex:1;
+    height:7px;
+    background:var(--paper-dark);
+    position:relative;
+    overflow:hidden;
+  }
+  .bar-fill{
+    position:absolute;
+    left:0;top:0;bottom:0;
+    background:var(--stamp);
+  }
+  .country-row .cname{ width:108px; flex:none; }
+  .country-row .camt{ width:64px; flex:none; text-align:right; font-weight:600; }
+
+  details{
+    margin-top:16px;
+    border-top:1.5px dashed var(--line);
+    padding-top:10px;
+  }
+  summary{
+    cursor:pointer;
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--seal);
+    list-style:none;
+  }
+  summary::-webkit-details-marker{ display:none; }
+  summary:before{ content:"▸ "; }
+  details[open] summary:before{ content:"▾ "; }
+  .methodology{
+    font-size:10.5px;
+    line-height:1.65;
+    color:var(--ink-light);
+    margin-top:10px;
+  }
+  .methodology p{ margin:0 0 9px; }
+  .methodology a{ color:var(--seal); }
+  .methodology strong{ color:var(--ink); }
+
+  .center-note{
+    text-align:center;
+    font-size:10px;
+    color:var(--ink-faint);
+    margin-top:4px;
+    letter-spacing:0.06em;
+  }
+
+  @media (max-width:400px){
+    .receipt{ padding:22px 16px 28px; }
+    .country-row .cname{ width:80px; font-size:10.5px;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="intro">
+    <h1>Where did my foreign assistance tax dollars actually go?</h1>
+    <p>Enter what you paid in federal income tax last year. This receipt calculates your share of FY2024 foreign assistance spending and itemizes it — by country, by military financing, and by sector.</p>
+  </div>
+
+  <div class="receipt-wrap">
+    <div class="torn top"></div>
+    <div class="receipt">
+      <div class="seal" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="46" stroke-width="1.4"/>
+          <circle cx="50" cy="50" r="39" stroke-width="1"/>
+          <text x="50" y="30" font-size="7.5" text-anchor="middle">U.S. TREASURY</text>
+          <text x="50" y="54" font-size="9" text-anchor="middle" font-weight="800">FY2024</text>
+          <text x="50" y="66" font-size="6.5" text-anchor="middle">DATA VERIFIED</text>
+        </svg>
+      </div>
+
+      <div class="rhead">
+        <div class="kicker">Not an official document</div>
+        <h2>FOREIGN ASSISTANCE RECEIPT</h2>
+        <div class="sub">Fiscal Year 2024 · Oct 2023 – Sep 2024</div>
+      </div>
+
+      <hr class="dashed">
+
+      <div class="form-block">
+        <label for="taxInput">Federal income tax you paid</label>
+        <div class="input-row">
+          <span class="prefix">$</span>
+          <input type="number" id="taxInput" placeholder="e.g. 8,400" min="0" step="1">
+        </div>
+        <div class="hint">Line 22 (Total Tax) on Form 1040, or your best estimate. Used to calculate your proportional share of foreign assistance spending — see methodology below.</div>
+        <button class="go-btn" id="calcBtn">Print my receipt</button>
+      </div>
+
+      <div class="results" id="results">
+        <div class="barcode" aria-hidden="true"></div>
+
+        <div class="total-row">
+          <span>YOUR FOREIGN ASSISTANCE TOTAL</span>
+          <span id="foreignAmt">$0.00</span>
+        </div>
+        <div class="footnote">
+          Your share of FY2024 International Affairs spending (budget function 150) — embassies, foreign aid, military financing for allies, and international organization dues. Calculated from general-fund (non‑payroll‑tax) federal spending; see methodology below.
+        </div>
+
+        <div class="stamp-box">
+          <div class="big" id="pctBelief">1%</div>
+          <div class="cap">of your general‑fund taxes — vs. the ~25%<br>most Americans guess it is</div>
+        </div>
+
+        <hr class="dashed">
+
+        <div class="section-label" style="color:var(--stamp)">By country</div>
+
+        <div style="font-size:11px;color:var(--ink-light);margin-bottom:10px;line-height:1.55;">
+          Applied using FY2024 country‑level disbursement shares from USAID / State Department data. Top 10 recipient countries shown; the rest is spread across 169 more countries plus multilateral programs (UN, World Bank, etc.).
+        </div>
+
+        <div id="countryList"></div>
+
+        <div class="center-note" id="otherCountriesNote"></div>
+
+        <hr class="dashed">
+
+        <div class="section-label" style="color:var(--stamp)">Sub-itemized: Foreign Military Financing</div>
+
+        <div class="stamp-box">
+          <div class="big" id="fmfPct">23%</div>
+          <div class="cap">of your foreign‑affairs dollar goes to<br>financing other countries' militaries (FMF)</div>
+        </div>
+
+        <div class="line-item foreign" style="margin-bottom:10px;">
+          <span class="name">Your FMF contribution</span>
+          <span class="leader">···················</span>
+          <span class="amt" id="fmfAmt">$0.00</span>
+        </div>
+
+        <div style="font-size:11px;color:var(--ink-light);margin-bottom:10px;line-height:1.55;">
+          FMF pays for other countries' purchases of U.S.-made weapons and defense equipment. FY2024 total: $6.1B in regular appropriations + $7.1B in emergency supplemental (mostly for Israel) = $13.2B.
+        </div>
+
+        <div id="fmfList"></div>
+
+        <div class="center-note" id="fmfOtherNote"></div>
+
+        <div style="font-size:10.5px;color:var(--ink-light);margin-top:10px;line-height:1.55;background:rgba(46,66,87,0.08);padding:8px 10px;border-left:3px solid var(--seal);">
+          <strong style="color:var(--ink);">Note on Ukraine:</strong> Ukraine is <em>not</em> in this FMF breakdown. Its aid runs mostly through separate Defense Department authorities (Presidential Drawdown Authority, Ukraine Security Assistance Initiative) rather than the State Department's FMF account — a different pot of money entirely, despite also being "military aid."
+        </div>
+
+        <hr class="dashed">
+
+        <div class="section-label" style="color:var(--stamp)">Sub-itemized: Humanitarian Assistance</div>
+
+        <div class="stamp-box">
+          <div class="big" id="humPct">38%</div>
+          <div class="cap">of your foreign‑affairs dollar goes to<br>disaster relief, refugees & food aid</div>
+        </div>
+
+        <div class="line-item foreign" style="margin-bottom:10px;">
+          <span class="name">Your humanitarian contribution</span>
+          <span class="leader">···················</span>
+          <span class="amt" id="humAmt">$0.00</span>
+        </div>
+
+        <div style="font-size:11px;color:var(--ink-light);margin-bottom:10px;line-height:1.55;">
+          FY2024 total: $19.54B across three State/USAID accounts (IDA, MRA, ERMA) + $1.93B in food aid appropriated separately via the Agriculture bill = $21.46B.
+        </div>
+
+        <div id="humList"></div>
+
+        <div style="font-size:10.5px;color:var(--ink-light);margin-top:10px;line-height:1.55;background:rgba(156,59,44,0.06);padding:8px 10px;border-left:3px solid var(--stamp);">
+          <strong style="color:var(--ink);">Note on estimates:</strong> IDA, MRA, and ERMA each combine a confirmed supplemental figure with an <em>estimated</em> base-year split (marked with *), since the enacted base bill reports IDA+MRA+ERMA as one combined $10.39B total rather than breaking it out per account. The estimate applies the Administration's original request ratios (54% IDA / 45% MRA / 1% ERMA) to that combined figure — a reasonable proxy, not a confirmed number.
+        </div>
+
+        <hr class="dashed">
+
+        <div class="section-label" style="color:var(--seal)">Same countries, minus FMF</div>
+
+        <div style="font-size:11px;color:var(--ink-light);margin-bottom:10px;line-height:1.55;">
+          The same top‑10 recipients from above, with each country's known FMF subtracted — showing what's left as economic, humanitarian, and development assistance. Shown in FY2024 dollars (not scaled to your input) since this is reference data on aid composition, not a personal allocation.
+        </div>
+
+        <div id="nonFmfList"></div>
+
+        <div class="center-note" id="nonFmfNote" style="text-align:left;line-height:1.5;margin-top:8px;"></div>
+
+        <hr class="dashed">
+
+        <div class="section-label" style="color:var(--seal)">Foreign assistance by sector</div>
+
+        <div style="font-size:11px;color:var(--ink-light);margin-bottom:10px;line-height:1.55;">
+          FY2023 disbursements — the most recent year with complete sector-level reporting (sector detail lags budget totals by about a year). Applied as percentages to your FY2024 foreign-affairs dollar above.
+        </div>
+
+        <div id="sectorList"></div>
+
+        <details>
+          <summary>Methodology &amp; sources</summary>
+          <div class="methodology">
+            <p><strong>Top-level receipt:</strong> Built from the U.S. Treasury Bureau of the Fiscal Service's FY2024 <em>Combined Statement of Receipts, Outlays, and Balances</em> — official, audited, final outlays by budget function (fiscal.treasury.gov). Total FY2024 federal outlays were $6,734.9B; Social Security ($1,460.9B) and Medicare ($874.1B) are excluded from this receipt because they're funded through dedicated payroll taxes rather than income tax. The remaining $4,399.8B "general fund" pool is what your input is allocated across, proportionally by category.</p>
+            <p><strong>International Affairs</strong> (budget function 150) totaled $56.4B in FY2024 — about 0.8% of all federal spending, or 1.3% of the general-fund pool used here. It covers embassies, foreign aid, military assistance to allies, and payments to international organizations.</p>
+            <p><strong>Country breakdown:</strong> FY2024 disbursement figures for top recipients (Israel, Ukraine, Jordan, Ethiopia, DRC, Somalia, Nigeria, South Sudan, Kenya, Mozambique) come from USAID/State Department data published at ForeignAssistance.gov. Total FY2024 country-specific disbursements were about $68.5B — a bit higher than the $56.4B budget-function total, mainly because disbursements can span multiple appropriation years and some security assistance is scored under the Defense budget function instead of International Affairs. We apply this pool's country <em>percentages</em> to your dollar figure — the split is real, the exact dollar amount is illustrative.</p>
+            <p><strong>Foreign Military Financing (FMF):</strong> FY2024 totaled about $13.2B — $6.1B in regular appropriations (P.L. 118-47) plus $7.1B in emergency supplemental funding (P.L. 118-50), per Congressional Appropriations Committee summaries and CRS report R47579. Israel's figure combines its standing $3.3B/year MOU allocation with a $3.5B supplemental tranche obligated in August 2024. Egypt's $1.3B has been roughly flat since the Camp David-era agreements. Jordan's $425M FMF sits within its $1.65B FY2024 package (State Dept. security cooperation fact sheet). Unlike the country-disbursement figures above, FMF numbers here are <em>appropriated/obligated</em> amounts, not measured outlays — FMF often disburses over several years as countries place defense orders, so the cash actually spent in FY2024 alone may differ from the amount appropriated that year.</p>
+            <p><strong>Country aid minus FMF (third table):</strong> Takes the same top-10 disbursement figures and subtracts each country's FMF where we have a sourced FY2024 figure (Israel, Jordan). For the other eight countries in the list, no meaningful FMF component is documented — their assistance is overwhelmingly humanitarian and development aid — so their totals are shown as-is. This table isn't scaled to your personal tax figure; it's shown in FY2024 dollars as reference context, since compounding a third layer of proportional assumptions on top of your input would start to manufacture false precision.</p>
+            <p><strong>Humanitarian assistance:</strong> FY2024 total of $21.46B combines three State/USAID accounts under SFOPS — International Disaster Assistance (IDA), Migration & Refugee Assistance (MRA), and Emergency Refugee & Migration Assistance (ERMA), totaling $19.54B ($10.39B base enacted via P.L. 118-47 + $9.15B emergency supplemental via P.L. 118-50) — plus $1.93B in food aid (Food for Peace Title II + McGovern-Dole) appropriated separately through the Agriculture bill but still scored under the same International Affairs budget function. The supplemental's IDA/MRA split ($5.65B / $3.50B) is a confirmed, published figure. The base bill's $10.39B, however, is only published as a combined IDA+MRA+ERMA total — CRS and appropriations summaries don't break it out further. We estimated that split using the Administration's original FY2024 request ratios (IDA 54% / MRA 45% / ERMA 1%) as the best available proxy; those three lines are marked with an asterisk (*) to flag the estimate.</p>
+            <p><strong>Sector breakdown (fourth table):</strong> Uses FY2023 disbursement figures by activity sector — the most recent year with complete sector-level reporting, per Pew Research Center's analysis of ForeignAssistance.gov (published Feb. 2025). Sector/activity detail takes longer to fully report than top-line budget totals, so it consistently lags the country and budget-function figures above by about a year. The "Military & security assistance" sector here ($8.2B in FY2023 disbursements) is a different measure than the FMF table above ($13.2B in FY2024 appropriations) — different year, different accounting basis (cash disbursed vs. budget authority enacted) — so don't expect them to match. "Macroeconomic support" is mostly direct budget support to Ukraine's government, not traditional development spending.</p>
+            <p><strong>Everything is a simplification:</strong> the government doesn't literally trace your specific dollar to a specific program — money is fungible once collected. This receipt shows proportional shares of actual, sourced FY2024 figures, not a real transaction ledger.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="torn bottom"></div>
+  </div>
+
+<script>
+// FY2024 official Treasury outlays by function, in $ millions
+// Source: Bureau of the Fiscal Service, Combined Statement of Receipts, Outlays, and Balances, FY2024/FY2025
+const categories = [
+  { name: "Health", value: 911685 },
+  { name: "National Defense", value: 874041 },
+  { name: "Net Interest", value: 881020 },
+  { name: "Income Security", value: 671076 },
+  { name: "Education, Training, Employment & Social Services", value: 304591 },
+  { name: "Veterans Benefits & Services", value: 325640 },
+  { name: "Transportation", value: 137122 },
+  { name: "Community & Regional Development", value: 87766 },
+  { name: "Administration of Justice", value: 85034 },
+  { name: "Natural Resources & Environment", value: 56891 },
+  { name: "International Affairs", value: 56390, foreign: true },
+  { name: "Commerce & Housing Credit", value: 35568 },
+  { name: "Agriculture", value: 34747 },
+  { name: "General Science, Space & Technology", value: 41562 },
+  { name: "General Government", value: 29663 },
+  { name: "Energy", value: 13790 },
+  { name: "Offsetting receipts (credit)", value: -146738, credit: true }
+];
+const poolTotal = categories.reduce((s, c) => s + c.value, 0); // 4,399,848
+
+// FY2024 foreign aid disbursements by country, $ millions (USAID/State via ForeignAssistance.gov)
+const countries = [
+  { name: "Israel", value: 6820 },
+  { name: "Ukraine", value: 6510 },
+  { name: "Jordan", value: 1740 },
+  { name: "Ethiopia", value: 1310 },
+  { name: "DR Congo", value: 1260 },
+  { name: "Somalia", value: 962.6 },
+  { name: "Nigeria", value: 879.1 },
+  { name: "South Sudan", value: 841.5 },
+  { name: "Kenya", value: 831.6 },
+  { name: "Mozambique", value: 763.9 }
+];
+const foreignAidTotal = 68500; // approx total FY2024 country-specific disbursements, $M
+const countrySumTop10 = countries.reduce((s, c) => s + c.value, 0);
+
+// FY2024 Foreign Military Financing (FMF), $ millions
+// Base $6.1B (regular FY24 appropriations, P.L. 118-47) + supplemental $7.1B (P.L. 118-50, emergency) = $13.2B
+// Source: House/Senate Appropriations Committee summaries, CRS R47579, Breaking Defense reporting
+const fmfTotal = 13200;
+const fmfCountries = [
+  { name: "Israel", value: 6800 },   // $3.3B base (2016 MOU) + $3.5B supplemental obligated Aug 2024
+  { name: "Egypt", value: 1300 },    // fixed since Camp David-era agreements
+  { name: "Jordan", value: 425 },    // within Jordan's $1.65B FY2024 package
+  { name: "Taiwan", value: 500 }     // FY24 enacted FMF for Taiwan
+];
+const fmfCountrySum = fmfCountries.reduce((s, c) => s + c.value, 0);
+
+// FY2024 Humanitarian Assistance, $ millions
+// SFOPS accounts (IDA/MRA/ERMA): $19.54B total = $10.39B base (P.L. 118-47) + $9.15B supplemental (P.L. 118-50)
+// Supplemental split is confirmed exact: $5.65B IDA + $3.50B MRA (no ERMA in supplemental).
+// Base split ($10.39B across IDA/MRA/ERMA) is NOT separately published — estimated here using the
+// Administration's FY2024 request ratios (IDA $4.7B : MRA $3.9B : ERMA $0.1B) as a proxy, flagged below.
+// Food aid (Food for Peace, McGovern-Dole) is appropriated separately via the Agriculture bill but
+// still scored under the same International Affairs budget function (150).
+// Sources: CRS R47579, USGLC FY24 spending deal summary
+const humanitarianTotal = 21460;
+const humanitarian = [
+  { name: "International Disaster Assistance (IDA)", value: 11261, estimated: true },
+  { name: "Migration & Refugee Assistance (MRA)", value: 8155, estimated: true },
+  { name: "Food for Peace (Title II food aid)", value: 1690 },
+  { name: "McGovern-Dole (school feeding & nutrition)", value: 240 },
+  { name: "Emergency Refugee & Migration Assistance (ERMA)", value: 114, estimated: true }
+];
+
+// Foreign aid by sector, $ millions — FY2023 disbursements (most recent year with complete
+// activity/sector-level reporting; sector data lags budget-function totals by roughly a year)
+// Source: Pew Research Center analysis of ForeignAssistance.gov, published Feb 2025
+const sectorTotal = 71900;
+const sectors = [
+  { name: "Macroeconomic support (mostly Ukraine budget support)", value: 15900 },
+  { name: "Disaster relief & humanitarian aid", value: 15600 },
+  { name: "HIV/AIDS programs (PEPFAR)", value: 10600 },
+  { name: "Military & security assistance", value: 8200 },
+  { name: "Other (education, economic growth, environment, etc.)", value: 14024 },
+  { name: "Multi-sector programs", value: 2900 },
+  { name: "Democracy, governance & rule of law", value: 2300 },
+  { name: "Pandemic influenza & other health threats", value: 1500 },
+  { name: "Counterterrorism", value: 417.8 },
+  { name: "Nonproliferation (weapons of mass destruction)", value: 331.7 },
+  { name: "Counternarcotics", value: 126.5 }
+];
+
+function fmt(n){
+  return '$' + n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function render(userInput){
+  // Foreign affairs section — international affairs' share of general-fund (non-payroll-tax) spending
+  const intlShare = 56390 / poolTotal;
+  const foreignAmt = userInput * intlShare;
+  document.getElementById('foreignAmt').textContent = fmt(foreignAmt);
+  document.getElementById('pctBelief').textContent = (intlShare*100).toFixed(2) + '%';
+
+  const countryListEl = document.getElementById('countryList');
+  countryListEl.innerHTML = '';
+  const maxVal = countries[0].value;
+  countries.forEach(c => {
+    const cShare = c.value / foreignAidTotal;
+    const cAmt = foreignAmt * (c.value / foreignAidTotal);
+    const barPct = (c.value / maxVal) * 100;
+    const row = document.createElement('div');
+    row.className = 'country-row';
+    row.innerHTML = `
+      <span class="cname">${c.name}</span>
+      <span class="bar-track"><span class="bar-fill" style="width:${barPct}%"></span></span>
+      <span class="camt">${fmt(cAmt)}</span>
+    `;
+    countryListEl.appendChild(row);
+  });
+
+  const otherShare = (foreignAidTotal - countrySumTop10) / foreignAidTotal;
+  const otherAmt = foreignAmt * otherShare;
+  document.getElementById('otherCountriesNote').textContent =
+    `+ ${fmt(otherAmt)} spread across 169 more countries & multilateral programs (${(otherShare*100).toFixed(0)}%)`;
+
+  // FMF sub-breakdown, as a share of the user's foreign-affairs dollar
+  const fmfShareOfIntlAffairs = fmfTotal / 56390;
+  const fmfAmt = foreignAmt * fmfShareOfIntlAffairs;
+  document.getElementById('fmfPct').textContent = (fmfShareOfIntlAffairs*100).toFixed(0) + '%';
+  document.getElementById('fmfAmt').textContent = fmt(fmfAmt);
+
+  const fmfListEl = document.getElementById('fmfList');
+  fmfListEl.innerHTML = '';
+  const fmfMax = fmfCountries[0].value;
+  fmfCountries.forEach(c => {
+    const cAmt = fmfAmt * (c.value / fmfTotal);
+    const barPct = (c.value / fmfMax) * 100;
+    const row = document.createElement('div');
+    row.className = 'country-row';
+    row.innerHTML = `
+      <span class="cname">${c.name}</span>
+      <span class="bar-track"><span class="bar-fill" style="width:${barPct}%"></span></span>
+      <span class="camt">${fmt(cAmt)}</span>
+    `;
+    fmfListEl.appendChild(row);
+  });
+  const fmfOtherShare = (fmfTotal - fmfCountrySum) / fmfTotal;
+  const fmfOtherAmt = fmfAmt * fmfOtherShare;
+  document.getElementById('fmfOtherNote').textContent =
+    `+ ${fmt(fmfOtherAmt)} spread across ~90 other FMF-recipient countries (${(fmfOtherShare*100).toFixed(0)}%)`;
+
+  // Humanitarian assistance sub-breakdown, as a share of the user's foreign-affairs dollar
+  const humShare = humanitarianTotal / 56390;
+  const humAmt = foreignAmt * humShare;
+  document.getElementById('humPct').textContent = (humShare*100).toFixed(0) + '%';
+  document.getElementById('humAmt').textContent = fmt(humAmt);
+
+  const humListEl = document.getElementById('humList');
+  humListEl.innerHTML = '';
+  const sortedHum = [...humanitarian].sort((a, b) => b.value - a.value);
+  const humMax = sortedHum[0].value;
+  sortedHum.forEach(h => {
+    const hAmt = humAmt * (h.value / humanitarianTotal);
+    const barPct = (h.value / humMax) * 100;
+    const row = document.createElement('div');
+    row.className = 'country-row';
+    row.innerHTML = `
+      <span class="cname" style="width:150px;">${h.name}${h.estimated ? ' *' : ''}</span>
+      <span class="bar-track"><span class="bar-fill" style="width:${barPct}%"></span></span>
+      <span class="camt">${fmt(hAmt)}</span>
+    `;
+    humListEl.appendChild(row);
+  });
+
+  // Table 3: same top-10 countries, with known FMF subtracted, in raw FY2024 dollars
+  const knownFmfByCountry = { "Israel": 6800, "Jordan": 425 };
+  const nonFmf = countries.map(c => ({
+    name: c.name,
+    total: c.value,
+    fmf: knownFmfByCountry[c.name] || 0,
+    remainder: c.value - (knownFmfByCountry[c.name] || 0)
+  })).sort((a, b) => b.remainder - a.remainder);
+
+  const nonFmfListEl = document.getElementById('nonFmfList');
+  nonFmfListEl.innerHTML = '';
+  const nonFmfMax = Math.max(...nonFmf.map(c => c.remainder));
+  nonFmf.forEach(c => {
+    const barPct = Math.max((c.remainder / nonFmfMax) * 100, 1.5);
+    const row = document.createElement('div');
+    row.className = 'country-row';
+    row.innerHTML = `
+      <span class="cname">${c.name}${c.fmf > 0 ? ' *' : ''}</span>
+      <span class="bar-track"><span class="bar-fill" style="width:${barPct}%"></span></span>
+      <span class="camt">$${(c.remainder/1000).toFixed(2)}B</span>
+    `;
+    nonFmfListEl.appendChild(row);
+  });
+  document.getElementById('nonFmfNote').textContent =
+    `* FMF subtracted where known: Israel −$6.8B, Jordan −$0.425B. Other countries here have no confirmed FMF component, so their totals are shown unchanged — likely close to their true non-military figure given their aid mix is predominantly humanitarian/development.`;
+
+  // Sector breakdown, scaled to the user's foreign-affairs dollar
+  const sectorListEl = document.getElementById('sectorList');
+  sectorListEl.innerHTML = '';
+  const sortedSectors = [...sectors].sort((a, b) => b.value - a.value);
+  const sectorMax = sortedSectors[0].value;
+  sortedSectors.forEach(s => {
+    const sAmt = foreignAmt * (s.value / sectorTotal);
+    const sPct = (s.value / sectorTotal) * 100;
+    const barPct = (s.value / sectorMax) * 100;
+    const wrap = document.createElement('div');
+    wrap.style.marginBottom = '6px';
+    wrap.innerHTML = `
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px;">
+        <span>${s.name}</span>
+        <span style="font-weight:600;white-space:nowrap;margin-left:6px;">${fmt(sAmt)}</span>
+      </div>
+      <div class="bar-track" style="height:6px;">
+        <span class="bar-fill" style="width:${barPct}%"></span>
+      </div>
+    `;
+    sectorListEl.appendChild(wrap);
+  });
+
+  document.getElementById('results').classList.add('show');
+}
+
+document.getElementById('calcBtn').addEventListener('click', () => {
+  const raw = document.getElementById('taxInput').value;
+  const val = parseFloat(raw);
+  if (!isNaN(val) && val >= 0) {
+    render(val);
+    document.getElementById('results').scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+});
+document.getElementById('taxInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('calcBtn').click();
+});
+</script>
+</body>
+</html>
